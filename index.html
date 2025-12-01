@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Tekanan Darah (Lengkap)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fff1f2; /* Rose-50 */
+            background-image: radial-gradient(#f43f5e 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff1f2; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f43f5e; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #be123c; 
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        .slide-up {
+            animation: slideUp 0.4s ease-out forwards;
+        }
+
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .option-card {
+            transition: all 0.2s ease;
+        }
+        .option-card:hover:not(:disabled) {
+            transform: translateX(4px);
+            border-color: #f43f5e;
+            background-color: #fff0f1;
+        }
+
+        .correct-answer {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #15803d !important;
+        }
+        
+        .wrong-answer {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 25px -5px rgba(244, 63, 94, 0.15), 0 8px 10px -6px rgba(244, 63, 94, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-800">
+
+    <div class="w-full max-w-5xl">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-panel rounded-3xl p-8 md:p-12 text-center fade-in max-w-2xl mx-auto">
+            <div class="mb-6 inline-flex p-4 rounded-full bg-rose-100 text-rose-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Kuis Tekanan Darah</h1>
+            <h2 class="text-xl text-rose-600 font-medium mb-6">Persiapan Pretes & Skills Lab</h2>
+            <p class="text-slate-600 mb-8 leading-relaxed">
+                50 Soal Pilihan Ganda lengkap dengan pembahasan mendalam mengenai definisi, faktor penentu, prosedur pemeriksaan, dan interpretasi hasil (JNC 8).
+            </p>
+            <div class="flex justify-center gap-4 text-sm text-slate-500 mb-8">
+                <span class="flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg> 50 Soal</span>
+                <span class="flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> ~45 Menit</span>
+            </div>
+            <button onclick="startQuiz()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-4 px-10 rounded-2xl transition-all shadow-lg shadow-rose-200 transform hover:-translate-y-1">
+                Mulai Kuis
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden glass-panel rounded-3xl overflow-hidden flex flex-col md:flex-row h-[85vh] md:h-[600px]">
+            
+            <!-- Left Side: Question & Options -->
+            <div class="w-full md:w-7/12 p-6 md:p-8 overflow-y-auto flex flex-col bg-white/50">
+                
+                <!-- Progress Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-xs font-bold text-rose-600 bg-rose-100 px-3 py-1 rounded-full">SOAL <span id="current-q-num">1</span>/50</span>
+                    <span id="timer" class="font-mono text-sm text-slate-400">00:00</span>
+                </div>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full mb-6 overflow-hidden">
+                    <div id="progress-bar" class="bg-rose-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <div id="question-container" class="slide-up">
+                    <h3 id="question-text" class="text-lg md:text-xl font-semibold text-slate-800 mb-6 leading-relaxed">
+                        <!-- Question inserted here -->
+                    </h3>
+                    
+                    <div id="options-container" class="space-y-3">
+                        <!-- Options inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Explanation -->
+            <div class="w-full md:w-5/12 bg-slate-50 border-t md:border-t-0 md:border-l border-slate-200 p-6 md:p-8 flex flex-col relative">
+                
+                <!-- Placeholder State -->
+                <div id="exp-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-8 text-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-3 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                    <p class="text-sm">Pilih jawaban untuk melihat<br>pembahasan lengkap.</p>
+                </div>
+
+                <!-- Content State -->
+                <div id="exp-content-wrapper" class="hidden flex-col h-full slide-up">
+                    <div class="flex items-center gap-2 mb-4 text-rose-700 font-bold uppercase text-xs tracking-wider border-b border-rose-200 pb-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Pembahasan
+                    </div>
+                    
+                    <div id="explanation-text" class="text-sm text-slate-700 leading-relaxed overflow-y-auto pr-2 flex-grow mb-4">
+                        <!-- Explanation inserted here -->
+                    </div>
+
+                    <button id="next-btn" onclick="nextQuestion()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-6 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg mt-auto">
+                        Selanjutnya
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden glass-panel rounded-3xl p-8 md:p-12 text-center fade-in max-w-2xl mx-auto">
+            <div id="result-icon" class="mb-6 inline-flex p-4 rounded-full bg-rose-100 text-rose-600">
+                <!-- Icon injected -->
+            </div>
+            
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Hasil Akhir</h2>
+            <p id="result-msg" class="text-slate-500 mb-8">Berikut adalah rangkuman performa Anda.</p>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-white p-6 rounded-2xl border border-rose-100 shadow-sm">
+                    <span class="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1">Skor Benar</span>
+                    <span id="final-score" class="text-4xl font-bold text-slate-800">0</span>
+                    <span class="text-slate-400 text-sm">/ 50</span>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-rose-100 shadow-sm">
+                    <span class="block text-xs font-bold text-rose-400 uppercase tracking-wider mb-1">Nilai</span>
+                    <span id="final-percent" class="text-4xl font-bold text-rose-600">0%</span>
+                </div>
+            </div>
+
+            <button onclick="restartQuiz()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 px-8 rounded-xl transition-all w-full md:w-auto shadow-lg shadow-rose-200">
+                Ulangi Latihan
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // DATA SOAL LENGKAP 50 BUTIR
+        const questions = [
+            {
+                q: "1. Saat jantung berkontraksi dan relaksasi, yang dimaksud dengan tekanan darah adalah",
+                o: ["Gaya yang dihasilkan aliran darah pada dinding vena", "Gaya yang dihasilkan aliran darah pada dinding arteri", "Tekanan yang dihasilkan otot rangka pada pembuluh darah perifer", "Tekanan udara di dalam rongga dada"],
+                k: "B",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Modul menjelaskan tekanan darah sebagai tekanan pada dinding arteri, bukan vena.<br>B. Benar. Saat sirkulasi darah berlangsung, timbul tekanan pada dinding arteri yang berubah sepanjang siklus jantung, itulah tekanan darah.<br>C. Salah. Tekanan ini tidak berasal dari otot rangka, tetapi dari kerja pompa jantung dan sifat pembuluh darah.<br>D. Salah. Tekanan udara intratorakal bukan definisi tekanan darah."
+            },
+            {
+                q: "2. Tekanan darah saat ventrikel berkontraksi dan darah dipompakan ke seluruh tubuh disebut",
+                o: ["Tekanan diastolik", "Tekanan nadi", "Tekanan sistolik", "Tekanan rata rata"],
+                k: "C",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Diastolik terjadi saat ventrikel relaksasi dan darah mengalir ke ventrikel.<br>B. Salah. Tekanan nadi adalah selisih antara sistolik dan diastolik.<br>C. Benar. Modul menyebut secara eksplisit: saat ventrikel berkontraksi, tekanan ini disebut tekanan sistolik.<br>D. Salah. Tekanan rata rata tidak disebut dalam teks."
+            },
+            {
+                q: "3. Tekanan darah saat ventrikel relaksasi dan darah mengalir dari atrium ke ventrikel disebut",
+                o: ["Tekanan nadi", "Tekanan diastolik", "Tekanan sistolik", "Tekanan osmotik"],
+                k: "B",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Tekanan nadi adalah selisih antara sistolik dan diastolik.<br>B. Benar. Teks menyebut: bila ventrikel relaksasi, tekanan darah saat ini disebut tekanan diastolik.<br>C. Salah. Sistolik terjadi saat ventrikel berkontraksi.<br>D. Salah. Tekanan osmotik tidak dibahas pada bagian ini."
+            },
+            {
+                q: "4. Selisih antara tekanan sistolik dan diastolik disebut",
+                o: ["Tekanan rata rata", "Tekanan vena sentral", "Tekanan nadi", "Tekanan hidrostatik"],
+                k: "C",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Tekanan rata rata tidak didefinisikan di modul ini.<br>B. Salah. Tekanan vena sentral tidak dibahas.<br>C. Benar. Modul menyebut secara langsung selisih antara sistolik dan diastolik adalah tekanan nadi.<br>D. Salah. Tekanan hidrostatik tidak berkaitan dengan definisi tersebut."
+            },
+            {
+                q: "5. Berikut ini yang termasuk lima faktor utama penentu tinggi rendahnya tekanan darah, kecuali",
+                o: ["Curah jantung", "Tahanan pembuluh darah tepi", "Volume darah total", "Laju filtrasi glomerulus"],
+                k: "D",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Benar sebagai faktor. Curah jantung disebut sebagai faktor pertama.<br>B. Benar. Tahanan pembuluh darah tepi tercantum jelas.<br>C. Benar. Volume darah total juga termasuk.<br>D. Salah sebagai jawaban soal, sehingga menjadi opsi yang tepat dipilih. Laju filtrasi glomerulus tidak disebut dalam daftar lima faktor."
+            },
+            {
+                q: "6. Faktor tambahan yang memengaruhi tekanan darah menurut modul adalah",
+                o: ["Kadar natrium darah tinggi", "Aktivitas fisik, stres emosi, nyeri, dan temperatur sekitar", "Jenis kelamin dan tinggi badan", "Golongan darah dan status merokok"],
+                k: "B",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Tidak disebut spesifik pada teks.<br>B. Benar. Modul menuliskan faktor lain yang menentukan tekanan darah adalah aktivitas fisik, stres emosi, nyeri, dan temperatur sekitar.<br>C. Salah. Tidak tercantum dalam paragraf tersebut.<br>D. Salah. Walaupun merokok penting, di bagian ini tidak disebut sebagai faktor penentu tekanan, hanya muncul pada anjuran sebelum pemeriksaan."
+            },
+            {
+                q: "7. Jenis alat pengukur tekanan darah yang disebutkan di modul adalah",
+                o: ["Sphygmomanometer digital dan otomatis", "Aneroid dan doppler", "Aneroid dan air raksa", "Air raksa dan osiloskop"],
+                k: "C",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Alat digital tidak disebut.<br>B. Salah. Doppler tidak disebut sebagai tipe tensimeter di sini.<br>C. Benar. Disebut dua jenis: aneroid (jarum) dan air raksa.<br>D. Salah. Osiloskop bukan alat standar untuk ini."
+            },
+            {
+                q: "8. Alasan arteri brakialis paling sering dipakai untuk pengukuran tekanan darah adalah",
+                o: ["Paling dekat dengan jantung secara anatomis", "Letaknya tepat dan mudah dililit manset serta diraba distal", "Memiliki tekanan paling tinggi dibanding arteri lain", "Satu satunya arteri yang bisa dipalpasi"],
+                k: "B",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Bukan alasan yang ditulis di modul.<br>B. Benar. Teks menjelaskan pengukuran dapat pada arteri manapun yang dapat dilingkari manset dan diraba distal, namun arteri brakialis paling sering dipakai karena letaknya yang tepat.<br>C. Salah. Tidak ada pernyataan bahwa tekanan di brakialis paling tinggi.<br>D. Salah. Banyak arteri lain yang bisa dipalpasi."
+            },
+            {
+                q: "9. Sebelum pemeriksaan tekanan darah, hal yang dianjurkan adalah",
+                o: ["Merokok dua batang agar pasien lebih rileks", "Minum kopi agar tidak mengantuk", "Menghindari merokok, minum kafein, dan olahraga tiga puluh menit sebelum pemeriksaan", "Berjalan cepat lima menit untuk memompa jantung"],
+                k: "C",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Modul justru menganjurkan menghindari merokok.<br>B. Salah. Minum kafein justru harus dihindari.<br>C. Benar. Kalimat pertama poin anjuran menyebut: hindari merokok, minum caffein, olahraga tiga puluh menit sebelum pemeriksaan.<br>D. Salah. Olahraga menjelang pemeriksaan bisa meningkatkan tekanan sementara."
+            },
+            {
+                q: "10. Kondisi ruangan yang dianjurkan saat mengukur tekanan darah adalah",
+                o: ["Ramai dan bising agar pasien tidak mengantuk", "Sejuk dan tenang", "Sangat dingin untuk mencegah vasodilatasi", "Gelap dan tertutup rapat"],
+                k: "B",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Modul menyebut ruang pemeriksaan tenang, bukan ramai.<br>B. Benar. Kata kunci yang tertulis adalah ruang pemeriksaan tenang, yang implikasinya nyaman bagi pasien.<br>C. Salah. Tidak ada anjuran membuat ruangan sangat dingin.<br>D. Salah. Tidak ada anjuran ruangan harus gelap."
+            },
+            {
+                q: "11. Sebelum pengukuran, pasien sebaiknya",
+                o: ["Langsung diukur begitu datang tanpa istirahat", "Istirahat selama lima menit sebelum pengukuran", "Disuruh berlari kecil dulu", "Diposisikan menahan napas"],
+                k: "B",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Modul secara eksplisit menganjurkan pengukuran dilakukan setelah istirahat lima menit.<br>B. Benar. Istirahat lima menit mengurangi pengaruh stres dan aktivitas fisik terhadap hasil.<br>C. Salah. Aktivitas fisik segera sebelum pengukuran justru meningkatkan tekanan.<br>D. Salah. Menahan napas tidak dianjurkan dan dapat memengaruhi hasil."
+            },
+            {
+                q: "12. Posisi lengan yang benar saat mengukur tekanan darah adalah",
+                o: ["Lengan tergantung bebas jauh di bawah jantung", "Lengan diangkat tinggi melebihi kepala", "Lengan pada posisi antekubiti setinggi jantung, dekat pertemuan ruang interkostal empat dengan sternum", "Lengan ditekuk kuat hingga manset terlipat"],
+                k: "C",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Bila lengan jauh di bawah jantung, tekanan yang terbaca dapat lebih tinggi.<br>B. Salah. Mengangkat lengan tinggi akan merendahkan tekanan yang terbaca.<br>C. Benar. Modul menyebut secara spesifik posisi antekubiti setinggi jantung dekat pertemuan ruang interkostal empat dengan sternum.<br>D. Salah. Manset harus terpasang rata, bukan terlipat akibat fleksi ekstrem."
+            },
+            {
+                q: "13. Berikut ini syarat kondisi lengan sebelum manset dipasang, kecuali",
+                o: ["Bebas dari baju", "Tidak ada arteriovenous fistula pada pasien hemodialisis", "Tidak ada tanda tanda lymphedema", "Dipasang di lengan yang sedang dipasang infus agar praktis"],
+                k: "D",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Benar sebagai syarat. Modul menuliskan lengan bebas dari baju.<br>B. Benar. Ketiadaan fistula penting agar tidak cedera.<br>C. Benar. Lymphedema juga menjadi alasan menghindari lengan tersebut.<br>D. Salah sebagai tindakan, sehingga menjadi opsi jawaban. Lengan dengan infus tidak direkomendasikan dan juga tidak disebut sebagai syarat yang baik."
+            },
+            {
+                q: "14. Pada langkah palpatorik, setelah manset dipasang dan a. radialis dipalpasi, pemeriksa memompa hingga",
+                o: ["Tekanan random sekitar seratus mmHg", "Nadi radial menghilang", "Bunyi Korotkoff terdengar jelas", "Manset terasa sangat nyeri bagi pasien"],
+                k: "B",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Tekanan ditentukan berdasarkan hilangnya nadi, bukan angka seratus.<br>B. Benar. Teks menyebut: lakukan pompa sampai denyut nadi tidak teraba.<br>C. Salah. Pada tahap palpatorik belum menggunakan stetoskop, jadi bunyi Korotkoff belum dicari.<br>D. Salah. Tujuan bukan membuat nyeri, tetapi mencapai tekanan tertentu berdasarkan hilangnya nadi."
+            },
+            {
+                q: "15. Tekanan sistolik palpatorik kemudian dilaporkan pada saat",
+                o: ["Nadi radial pertama kali teraba kembali saat tekanan diturunkan", "Manset baru mulai dipompa", "Bunyi Korotkoff menghilang", "Air raksa turun sampai nol"],
+                k: "A",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Benar. Modul menjelaskan, setelah denyut nadi menghilang, manset dikempiskan sampai nadi a. radialis kembali teraba, dan nilai tersebut dilaporkan sebagai sistolik palpatorik.<br>B. Salah. Saat mulai memompa belum ada informasi tekanan sistolik.<br>C. Salah. Menghilangnya bunyi Korotkoff digunakan sebagai diastolik pada auskultasi, bukan sistolik palpatorik.<br>D. Salah. Nol hanya menandakan manset sudah kosong."
+            },
+            {
+                q: "16. Setelah mendapatkan tekanan sistolik palpatorik, sebelum auskultasi pemeriksa harus",
+                o: ["Langsung menambah tekanan tanpa mengosongkan manset", "Menurunkan air raksa sampai nol dan memastikan manset sudah kempis", "Melepas manset dan memindahkannya ke lengan lain", "Mengatur pasien untuk berdiri dan berjalan"],
+                k: "B",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Teks secara jelas menyebut turunkan air raksa sampai nol lebih dahulu.<br>B. Benar. Manset harus dikosongkan sebelum pengukuran auskultasi agar pembacaan akurat.<br>C. Salah. Tidak perlu memindahkan manset bila tidak ada indikasi khusus.<br>D. Salah. Pasien tetap dalam posisi yang sama agar hasil konsisten."
+            },
+            {
+                q: "17. Saat auskultasi, bagian stetoskop yang tepat diletakkan di",
+                o: ["Atas a. brachialis di sisi medial tendo m. biceps brachii", "Atas a. radialis di pergelangan", "Atas apex jantung", "Atas a. femoralis di lipat paha"],
+                k: "A",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Benar. Modul menyebut secara spesifik: letakkan membran stetoskop pada a. brachialis pada sisi medial tendo m. biceps brachii.<br>B. Salah. Lokasi ini dipakai untuk palpasi nadi, bukan untuk auskultasi tekanan darah lengan.<br>C. Salah. Apex jantung bukan lokasi standar pengukuran tekanan darah dengan manset.<br>D. Salah. A. femoralis tidak digunakan di prosedur ini."
+            },
+            {
+                q: "18. Ketika mengukur dengan metode auskultasi, setelah memompa tiga puluh mmHg di atas sistolik palpatorik, kecepatan mengempiskan manset yang dianjurkan adalah",
+                o: ["Sepuluh mmHg per detik", "Lima mmHg per detik", "Dua sampai tiga mmHg per detik", "Satu mmHg setiap lima detik"],
+                k: "C",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Salah. Terlalu cepat sehingga bunyi mungkin terlewat.<br>B. Salah. Masih terlalu cepat dibanding anjuran modul.<br>C. Benar. Teks menyebut kempiskan perlahan dua sampai tiga mmHg per detik.<br>D. Salah. Terlalu lambat dan dapat membuat pasien tidak nyaman."
+            },
+            {
+                q: "19. Menurut rekomendasi JNC delapan, target tekanan untuk pasien usia enam puluh tahun atau lebih tanpa keterangan khusus lain adalah",
+                o: ["Sistolik kurang dari seratus lima puluh mmHg dan diastolik kurang dari sembilan puluh mmHg", "Sistolik kurang dari seratus empat puluh mmHg dan diastolik kurang dari delapan puluh mmHg", "Sistolik kurang dari seratus enam puluh mmHg dan diastolik kurang dari seratus mmHg", "Sistolik kurang dari seratus tiga puluh mmHg dan diastolik kurang dari delapan puluh lima mmHg"],
+                k: "A",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Benar. Pada tabel JNC delapan, kelompok lebih dari atau sama dengan enam puluh tahun memiliki target sistolik di bawah seratus lima puluh dan diastolik di bawah sembilan puluh.<br>B. Salah. Angka ini sesuai kelompok usia kurang dari enam puluh tahun atau beberapa kelompok penyakit lain, bukan lansia umum.<br>C. Salah. Angka ini terlalu longgar dibanding tabel.<br>D. Salah. Tidak sesuai angka yang tertera di rekomendasi."
+            },
+            {
+                q: "20. Cara yang benar melaporkan hasil pemeriksaan tekanan darah dan kesalahan yang harus dihindari adalah",
+                o: ["Mencatat angka saat bunyi Korotkoff pertama terdengar sebagai sistolik dan saat bunyi menghilang sebagai diastolik, serta menghindari memberikan tekanan berlebihan dan mengempiskan manset dengan tergesa gesa", "Mencatat angka saat bunyi Korotkoff menghilang sebagai sistolik dan saat pertama terdengar sebagai diastolik", "Mencatat angka acak yang dirasa paling cocok oleh pemeriksa tanpa memperhatikan bunyi", "Mengempiskan manset sangat cepat agar pasien tidak menunggu, meskipun bunyi sulit dinilai"],
+                k: "A",
+                exp: "<strong>Pembahasan:</strong><br><br>A. Benar. Modul menyebut laporan berupa angka pada saat terdengar Korotkoff fase satu sebagai bunyi sistolik dan saat bunyi menghilang sebagai fase diastolik. Kesalahan yang harus dihindari adalah memberikan tekanan berlebihan serta mengurangi tekanan secara tergesa gesa sehingga sukar menilai bunyi.<br>B. Salah. Urutan sistolik dan diastolik tertukar.<br>C. Salah. Pengukuran harus berdasarkan bunyi Korotkoff, bukan perkiraan.<br>D. Salah. Justru mengempiskan terlalu cepat adalah salah satu kesalahan yang disebutkan, karena membuat bunyi sulit dinilai."
+            },
+            {
+                q: "21. Tekanan darah yang berubah ubah dalam tubuh terutama mengikuti",
+                o: ["Siklus pernapasan", "Siklus jantung", "Siklus tidur bangun", "Siklus hormon harian"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Modul tidak menyebut hubungan langsung dengan siklus pernapasan.<br>B. Benar. Di teks tertulis tekanan darah berubah sepanjang siklus jantung.<br>C. Salah. Siklus tidur bangun tidak dibahas di bagian ini.<br>D. Salah. Siklus hormon juga tidak disebut di halaman tersebut."
+            },
+            {
+                q: "22. Saat ventrikel relaksasi, yang terjadi adalah",
+                o: ["Darah dipompa ke seluruh tubuh dan terbaca sebagai sistolik", "Aliran darah dari atrium menuju ventrikel dan terbaca sebagai diastolik", "Darah berhenti mengalir sehingga tidak ada tekanan", "Darah kembali ke vena jugularis"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Memompa ke seluruh tubuh terjadi saat ventrikel berkontraksi, bukan relaksasi.<br>B. Benar. Teks menyebut saat ventrikel relaksasi, aliran darah dari atrium menuju ventrikel dan tekanan saat itu disebut diastolik.<br>C. Salah. Aliran darah tidak pernah benar benar berhenti.<br>D. Salah. Tidak ada pernyataan tentang aliran balik ke vena jugularis."
+            },
+            {
+                q: "23. Seorang pasien memiliki tekanan darah 130 per 80 mmHg. Berdasarkan definisi modul, tekanan nadi pasien adalah",
+                o: ["40 mmHg", "50 mmHg", "60 mmHg", "210 mmHg"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Hasil ini dari 120 per 80, bukan 130 per 80.<br>B. Benar. Tekanan nadi adalah selisih sistolik dan diastolik. Selisih 130 dan 80 yaitu 50 mmHg.<br>C. Salah. Selisih 140 dan 80 baru 60.<br>D. Salah. Ini jumlah dua angka, bukan definisi tekanan nadi."
+            },
+            {
+                q: "24. Di antara lima faktor utama penentu tekanan darah, faktor yang langsung menggambarkan kekuatan pompa jantung adalah",
+                o: ["Curah jantung", "Volume darah total", "Viskositas darah", "Kelenturan dinding arteri"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Benar. Curah jantung berkaitan dengan jumlah darah yang dipompa per menit.<br>B. Salah. Volume darah menggambarkan banyaknya darah, bukan kekuatan pompa.<br>C. Salah. Viskositas menjelaskan kekentalan darah.<br>D. Salah. Kelenturan dinding arteri menyangkut kemampuan dinding mengembang."
+            },
+            {
+                q: "25. Faktor yang menggambarkan hambatan aliran darah di pembuluh perifer menurut modul adalah",
+                o: ["Curah jantung", "Tahanan pembuluh darah tepi", "Volume darah total", "Aktivitas fisik"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Curah jantung adalah keluaran jantung, bukan hambatan.<br>B. Benar. Istilah yang dipakai langsung adalah tahanan pembuluh darah tepi.<br>C. Salah. Volume darah menyatakan banyaknya darah beredar.<br>D. Salah. Aktivitas fisik termasuk faktor lain, bukan salah satu dari lima faktor utama."
+            },
+            {
+                q: "26. Di antara lima faktor utama, yang paling berhubungan dengan kekentalan darah adalah",
+                o: ["Viskositas darah", "Curah jantung", "Kelenturan dinding arteri", "Tahanan pembuluh darah tepi"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Benar. Viskositas secara definisi adalah kekentalan darah.<br>B. Salah. Curah jantung tidak membahas kekentalan.<br>C. Salah. Kelenturan dinding arteri berkaitan dengan sifat elastis pembuluh.<br>D. Salah. Tahanan perifer dipengaruhi juga oleh viskositas tetapi bukan nama faktor yang ditulis sebagai kekentalan."
+            },
+            {
+                q: "27. Faktor utama yang menggambarkan kemampuan dinding arteri mengembang dan mengempis adalah",
+                o: ["Volume darah total", "Curah jantung", "Kelenturan dinding arteri", "Viskositas darah"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Volume darah tidak menjelaskan kelenturan.<br>B. Salah. Curah jantung terkait dengan pompa, bukan sifat dinding arteri.<br>C. Benar. Modul menyebut kelenturan dinding arteri sebagai salah satu faktor penentu tekanan.<br>D. Salah. Viskositas adalah kekentalan darah."
+            },
+            {
+                q: "28. Manakah kombinasi yang berisi hanya faktor faktor lain yang memengaruhi tekanan darah selain lima faktor utama",
+                o: ["Aktivitas fisik, stres emosi, nyeri, temperatur sekitar", "Jenis kelamin, tinggi badan, ras, umur", "Golongan darah, kadar kolesterol, indeks massa tubuh", "Status merokok, kebiasaan makan, jam kerja"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Benar. Teks menyebut empat hal ini sebagai faktor lain yang menentukan tekanan darah.<br>B. Salah. Tidak ada di teks sebagai faktor yang disebut eksplisit.<br>C. Salah. Juga tidak disebut pada paragraf tersebut.<br>D. Salah. Walau bisa berpengaruh secara umum, modul tidak mencantumkannya di bagian ini."
+            },
+            {
+                q: "29. Pernyataan yang benar mengenai arteri yang dapat dipakai untuk pengukuran tekanan darah adalah",
+                o: ["Hanya arteri brakialis yang boleh digunakan", "Setiap arteri yang dapat dilingkari manset di bagian proksimal dan dapat diraba di bagian distal", "Hanya arteri radialis dan brakialis", "Semua vena besar dapat digunakan asalkan dapat dipalpasi"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Modul menjelaskan pengukuran dapat dilakukan pada arteri apapun yang memenuhi syarat tertentu.<br>B. Benar. Syaratnya adalah arteri dapat dilingkari manset di bagian proksimal dan dapat diraba di bagian distal.<br>C. Salah. Dua arteri ini contoh umum, tetapi tidak dibatasi hanya keduanya.<br>D. Salah. Pengukuran dilakukan pada arteri, bukan vena."
+            },
+            {
+                q: "30. Pengukuran pada arteri brakialis paling sering dilakukan karena",
+                o: ["Tekanannya paling tinggi dari semua arteri", "Letaknya dianggap paling tepat untuk pemasangan manset", "Satu satunya arteri yang mempunyai nadi", "Selalu berada di permukaan sehingga mudah terlihat"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Tidak ada pernyataan bahwa tekanannya paling tinggi.<br>B. Benar. Teks menyebut arteri brakialis paling sering dipakai karena letaknya yang tepat.<br>C. Salah. Banyak arteri lain yang juga memiliki nadi.<br>D. Salah. Arteri brakialis tidak selalu tampak jelas di permukaan."
+            },
+            {
+                q: "31. Jarak pemasangan manset dari fossa cubiti menurut prosedur adalah",
+                o: ["Tepat di atas lipat siku", "Sekitar satu sentimeter di atas lipat siku", "Sekitar dua setengah sentimeter di atas fossa cubiti", "Lima sentimeter di bawah fossa cubiti"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Ditulis harus di atas fossa cubiti, bukan tepat di lipat siku.<br>B. Salah. Angka yang diberikan bukan satu sentimeter.<br>C. Benar. Langkah pertama menyebut manset dipasang pada lengan atas tangan kanan sekitar dua koma lima sentimeter di atas fossa cubiti.<br>D. Salah. Tidak dipasang di bawah fossa cubiti."
+            },
+            {
+                q: "32. Saat memasang manset, tanda arteri pada manset harus ditempatkan",
+                o: ["Tepat di atas arteri brakialis pasien", "Di sisi lateral lengan menjauhi arteri", "Di bagian paling proksimal manset", "Tidak perlu diperhatikan letaknya"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Benar. Di langkah pertama tertulis pastikan tanda arteri pada manset tepat pada arteri brakialis pasien.<br>B. Salah. Ini justru memposisikan manset pada tempat yang salah.<br>C. Salah. Teks tidak menyuruh meletakkan di bagian paling proksimal.<br>D. Salah. Penempatan tanda arteri sangat penting untuk akurasi."
+            },
+            {
+                q: "33. Fungsi palpasi arteri radialis sebelum auskultasi menurut prosedur adalah",
+                o: ["Menentukan letak jantung", "Mendapatkan nilai tekanan sistolik palpatorik", "Menilai kualitas nadi perifer saja tanpa kaitan dengan tekanan darah", "Mengganti kebutuhan manset"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Letak jantung ditentukan lewat posisi lengan setinggi ruang interkostal empat, bukan lewat nadi radialis.<br>B. Benar. Prosedur menyebut setelah pompa hingga nadi tidak teraba lalu diturunkan sampai nadi teraba kembali dan dilaporkan sebagai sistolik palpatoir.<br>C. Salah. Walau kualitas nadi bisa teramati, tujuan utama di sini adalah mencari sistolik palpatorik.<br>D. Salah. Manset tetap wajib digunakan."
+            },
+            {
+                q: "34. Setelah menentukan sistolik palpatorik, langkah berikutnya yang benar adalah",
+                o: ["Langsung memompa lagi tanpa mengosongkan manset", "Menurunkan air raksa sampai nol dan memastikan manset kempis", "Melepas manset dan memindahkannya ke kaki", "Menambah tekanan sampai dua kali nilai sistolik palpatorik"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Prosedur mengharuskan menurunkan sampai nol lebih dulu.<br>B. Benar. Langkah ketiga berbunyi turunkan air raksa sampai nol dan pastikan manset sudah kempis.<br>C. Salah. Tidak ada anjuran memindah manset ke kaki.<br>D. Salah. Penambahan yang dianjurkan hanya tiga puluh milimeter air raksa pada langkah selanjutnya."
+            },
+            {
+                q: "35. Posisi tepat membran stetoskop saat auskultasi adalah",
+                o: ["Di atas a. brachialis sisi medial tendo biceps brachii", "Di atas a. radialis di pergelangan tangan", "Di puncak jantung di sela iga kelima", "Di leher pada a. carotis"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Benar. Langkah keempat menyebut letakkan membran stetoskop pada a. brachialis sisi medial tendo biceps brachii.<br>B. Salah. Nadi radialis dipakai pada tahap palpatorik, bukan auskultasi.<br>C. Salah. Puncak jantung bukan lokasi standar dalam prosedur ini.<br>D. Salah. A. carotis tidak digunakan pada prosedur yang tertulis."
+            },
+            {
+                q: "36. Saat memulai pengukuran auskultasi, tekanan air raksa harus dinaikkan hingga",
+                o: ["Sama dengan sistolik palpatorik", "Sepuluh milimeter di bawah sistolik palpatorik", "Tiga puluh milimeter di atas sistolik palpatorik", "Dua kali diastolik perkiraan"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Prosedur mengharuskan penambahan di atas nilai palpatorik.<br>B. Salah. Justru harus lebih tinggi, bukan lebih rendah.<br>C. Benar. Langkah kelima menyebut pompa lagi air raksa dengan menambahkan tiga puluh milimeter dari tekanan sistolik palpatorik.<br>D. Salah. Tidak ada perintah mengaitkan dengan diastolik."
+            },
+            {
+                q: "37. Kecepatan yang dianjurkan untuk mengempiskan manset saat auskultasi adalah",
+                o: ["Satu milimeter per detik", "Dua sampai tiga milimeter per detik", "Lima milimeter per detik", "Sepuluh milimeter per detik"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Terlalu lambat dan tidak sesuai angka yang ditulis.<br>B. Benar. Modul menyebut kempiskan perlahan dua sampai tiga milimeter per detik.<br>C. Salah. Terlalu cepat dan tidak sesuai pedoman.<br>D. Salah. Sangat cepat dan bisa membuat bunyi Korotkoff sulit dinilai."
+            },
+            {
+                q: "38. Target SBP dan DBP menurut JNC delapan untuk pasien usia kurang dari enam puluh tahun tanpa keterangan lain adalah",
+                o: ["SBP kurang dari seratus lima puluh dan DBP kurang dari sembilan puluh", "SBP kurang dari seratus empat puluh dan DBP kurang dari sembilan puluh", "SBP kurang dari seratus enam puluh dan DBP kurang dari seratus", "SBP kurang dari seratus tiga puluh dan DBP kurang dari delapan puluh"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Nilai ini untuk kelompok usia enam puluh tahun atau lebih.<br>B. Benar. Di tabel JNC delapan, baris kurang dari enam puluh tahun memiliki target SBP di bawah seratus empat puluh dan DBP di bawah sembilan puluh.<br>C. Salah. Angka ini tidak tercantum pada tabel.<br>D. Salah. Nilai tersebut tidak sesuai rekomendasi yang ditampilkan."
+            },
+            {
+                q: "39. Target tekanan untuk pasien usia delapan belas tahun atau lebih dengan chronic kidney disease menurut tabel adalah",
+                o: ["SBP kurang dari seratus lima puluh dan DBP kurang dari sembilan puluh", "SBP kurang dari seratus empat puluh dan DBP kurang dari sembilan puluh", "SBP kurang dari seratus empat puluh dan DBP kurang dari seratus", "SBP kurang dari seratus tiga puluh dan DBP kurang dari delapan puluh"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Ini angka untuk lansia umum.<br>B. Benar. Baris dengan CKD menampilkan target SBP di bawah seratus empat puluh dan DBP di bawah sembilan puluh.<br>C. Salah. Diastolik seratus tidak sesuai tabel.<br>D. Salah. Nilai ini tidak tertulis di rekomendasi."
+            },
+            {
+                q: "40. Target tekanan untuk pasien dewasa dengan diabetes menurut tabel JNC delapan adalah",
+                o: ["SBP kurang dari seratus empat puluh dan DBP kurang dari sembilan puluh", "SBP kurang dari seratus lima puluh dan DBP kurang dari sembilan puluh lima", "SBP kurang dari seratus tiga puluh dan DBP kurang dari delapan puluh lima", "SBP kurang dari seratus enam puluh dan DBP kurang dari seratus"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Benar. Baris terakhir menyebut dewasa dengan diabetes mempunyai target SBP di bawah seratus empat puluh dan DBP di bawah sembilan puluh.<br>B. Salah. Tidak ada angka sembilan puluh lima di tabel.<br>C. Salah. Batas seratus tiga puluh tidak tertulis di sini.<br>D. Salah. Angka terlalu longgar dan tidak sesuai."
+            },
+            {
+                q: "41. Kepanjangan singkatan CKD yang tercantum di bawah tabel adalah",
+                o: ["Cardiac kidney dysfunction", "Chronic kidney disease", "Congenital kidney defect", "Complete kidney dysfunction"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Istilah ini tidak tercantum pada catatan tabel.<br>B. Benar. Ditulis jelas CKD sama dengan chronic kidney disease.<br>C. Salah. Tidak disebut sebagai definisi singkatan.<br>D. Salah. Juga tidak disebut."
+            },
+            {
+                q: "42. Singkatan SBP pada tabel berarti",
+                o: ["Standard blood pressure", "Systolic blood pressure", "Secondary blood pressure", "Serum blood pressure"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Bukan arti resmi di catatan tabel.<br>B. Benar. Di catatan tertulis SBP sama dengan systolic blood pressure.<br>C. Salah. Tidak ada istilah secondary blood pressure.<br>D. Salah. Serum blood pressure tidak disebut."
+            },
+            {
+                q: "43. Singkatan DBP pada tabel berarti",
+                o: ["Dynamic blood pressure", "Diastolic blood pressure", "Direct blood pressure", "Double blood pressure"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Tidak tertulis di catatan tabel.<br>B. Benar. Di catatan tertulis DBP sama dengan diastolic blood pressure.<br>C. Salah. Bukan istilah yang digunakan.<br>D. Salah. Double blood pressure tidak sesuai."
+            },
+            {
+                q: "44. Posisi lengan yang benar saat pasien duduk menurut anjuran adalah",
+                o: ["Lengan menggantung bebas di samping tubuh", "Lengan disilangkan di depan dada", "Lengan diletakkan di meja setinggi jantung", "Lengan diangkat ke atas kepala"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Modul menganjurkan lengan disangga, bukan menggantung.<br>B. Salah. Menyilangkan lengan tidak disebut dan dapat mengubah posisi.<br>C. Benar. Teks mengatakan bila pasien duduk letakkan lengan pada meja. Dengan pengaturan sebelumnya, posisi ini berada di sekitar tinggi jantung.<br>D. Salah. Tidak pernah dianjurkan mengangkat lengan ke atas kepala."
+            },
+            {
+                q: "45. Bila pasien berdiri, posisi lengan yang dianjurkan adalah",
+                o: ["Di bawah pinggang", "Di atas kepala", "Pada posisi pertengahan dada", "Menempel pada paha"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Terlalu rendah dari tinggi jantung.<br>B. Salah. Terlalu tinggi dan tidak disebut di anjuran.<br>C. Benar. Modul menjelaskan bila pasien berdiri, lengan pada posisi pertengahan dada.<br>D. Salah. Menempel pada paha tidak menjaga tinggi jantung."
+            },
+            {
+                q: "46. Titik acuan tinggi jantung yang disebut dalam modul adalah",
+                o: ["Pertemuan ruang interkostal kedua dengan sternum", "Pertemuan ruang interkostal keempat dengan sternum", "Pertemuan ruang interkostal keenam dengan sternum", "Apex jantung di ruang interkostal kelima garis midklavikula"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Yang disebut adalah ruang interkostal keempat.<br>B. Benar. Di anjuran posisi lengan tertulis setinggi jantung dekat pertemuan ruang interkostal empat dengan sternum.<br>C. Salah. Tidak disebut ruang keenam.<br>D. Salah. Walau apex sering di ruang kelima, modul tidak menggunakan acuan ini."
+            },
+            {
+                q: "47. Yang termasuk persiapan lengan sebelum pemasangan manset adalah",
+                o: ["Lengan harus dibalut perban tebal", "Lengan bebas dari baju dan tidak terdapat fistula arteriovenosa atau tanda lymphedema", "Lengan diberi kompres es", "Lengan dipijat keras selama lima menit"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Justru pakaian atau balutan harus dilepas.<br>B. Benar. Teks menyebut lengan bebas dari baju dan tidak ada fistula arteriovenosa pada pasien hemodialisis ataupun tanda lymphedema.<br>C. Salah. Tidak ada anjuran kompres es.<br>D. Salah. Pemijatan keras tidak disebut dan bisa mengubah aliran darah."
+            },
+            {
+                q: "48. Pernyataan paling tepat mengenai bunyi Korotkoff pertama adalah",
+                o: ["Mewakili tekanan diastolik", "Mewakili tekanan sistolik dan menjadi angka pertama yang dilaporkan", "Bukan parameter penting dalam pengukuran", "Hanya muncul pada pasien hipertensi berat"],
+                k: "B",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Modul jelas menyebut Korotkoff satu adalah bunyi sistolik.<br>B. Benar. Laporan disampaikan dengan angka yang tertera saat terdengar Korotkoff satu sebagai bunyi sistolik.<br>C. Salah. Justru ini sangat penting untuk menentukan sistolik.<br>D. Salah. Bunyi ini muncul pada sebagian besar orang saat pengukuran normal."
+            },
+            {
+                q: "49. Saat bunyi Korotkoff menghilang, pemeriksa harus",
+                o: ["Menganggapnya sebagai tekanan sistolik", "Mengabaikannya karena tidak penting", "Mencatat angka sebagai tekanan diastolik", "Segera memompa ulang manset"],
+                k: "C",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Salah. Sistolik ditentukan saat bunyi pertama muncul, bukan menghilang.<br>B. Salah. Hilangnya bunyi justru menjadi penanda penting.<br>C. Benar. Modul menyatakan saat bunyi menghilang dianggap fase diastolik dan menjadi angka kedua yang dilaporkan.<br>D. Salah. Tidak perlu memompa ulang pada saat itu."
+            },
+            {
+                q: "50. Kesalahan yang disebut dalam modul dan harus dihindari saat mengukur tekanan darah adalah",
+                o: ["Memberikan tekanan berlebihan serta mengurangi tekanan secara tergesa gesa", "Memakai stetoskop pada telinga kiri", "Menggunakan manset pada lengan kanan", "Menggunakan sphygmomanometer air raksa"],
+                k: "A",
+                exp: "<strong>Pembahasan opsi</strong><br><br>A. Benar. Di halaman terakhir tertulis dua kesalahan yang mungkin timbul yaitu memberikan tekanan berlebihan dan saat mengurangi tekanan dilakukan tergesa gesa sehingga sulit menilai bunyi.<br>B. Salah. Tidak ada pembahasan telinga mana yang dipakai.<br>C. Salah. Justru prosedur menggunakan lengan kanan atas sebagai standar.<br>D. Salah. Penggunaan sphygmomanometer air raksa justru alat yang dianjurkan pada prosedur ini."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timerInterval;
+        let seconds = 0;
+
+        const quizScreen = document.getElementById('quiz-screen');
+        const startScreen = document.getElementById('start-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const expWrapper = document.getElementById('exp-content-wrapper');
+        const expPlaceholder = document.getElementById('exp-placeholder');
+        const expText = document.getElementById('explanation-text');
+        const progressBar = document.getElementById('progress-bar');
+        const qCurrent = document.getElementById('current-q-num');
+        const timerDisplay = document.getElementById('timer');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('fade-in');
+            
+            // Reset state
+            currentQuestion = 0;
+            score = 0;
+            seconds = 0;
+            
+            // Start Timer
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                timerDisplay.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            qCurrent.textContent = currentQuestion + 1;
+            
+            // Update Progress
+            const progress = ((currentQuestion) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Reset UI for new question
+            expWrapper.classList.add('hidden');
+            expPlaceholder.classList.remove('hidden');
+            const qContainer = document.getElementById('question-container');
+            qContainer.classList.remove('slide-up');
+            void qContainer.offsetWidth; // trigger reflow
+            qContainer.classList.add('slide-up');
+
+            // Render Text
+            questionText.textContent = q.q;
+            optionsContainer.innerHTML = '';
+            
+            // Render Options
+            const labels = ['A', 'B', 'C', 'D'];
+            q.o.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `option-card w-full text-left p-4 rounded-xl border border-rose-100 bg-white hover:shadow-md flex items-start group`;
+                btn.onclick = () => checkAnswer(idx, btn);
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-rose-50 text-rose-500 font-bold flex items-center justify-center mr-3 group-hover:bg-rose-100 transition-colors text-sm border border-rose-100">${labels[idx]}</span>
+                    <span class="text-slate-700 mt-1 leading-snug">${opt}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            // Disable all buttons
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+            
+            const q = questions[currentQuestion];
+            const correctIndex = ['A', 'B', 'C', 'D'].indexOf(q.k);
+
+            // Logic
+            if (selectedIndex === correctIndex) {
+                btnElement.classList.add('correct-answer');
+                score++;
+            } else {
+                btnElement.classList.add('wrong-answer', 'shake');
+                // Highlight correct one
+                buttons[correctIndex].classList.add('correct-answer');
+            }
+
+            // Show Explanation
+            expPlaceholder.classList.add('hidden');
+            expWrapper.classList.remove('hidden');
+            expText.innerHTML = q.exp;
+            
+            // Auto scroll explanation to top
+            expText.scrollTop = 0;
+
+            // Handle Next Button Text
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.innerHTML = `Lihat Hasil <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>`;
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            clearInterval(timerInterval);
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('fade-in');
+
+            document.getElementById('final-score').textContent = score;
+            const percent = Math.round((score / questions.length) * 100);
+            document.getElementById('final-percent').textContent = `${percent}%`;
+
+            const iconDiv = document.getElementById('result-icon');
+            const msgDiv = document.getElementById('result-msg');
+
+            if (percent >= 80) {
+                iconDiv.className = "mb-6 inline-flex p-4 rounded-full bg-green-100 text-green-600";
+                iconDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+                msgDiv.textContent = "Luar biasa! Penguasaan materi Tekanan Darah Anda sangat baik.";
+            } else if (percent >= 60) {
+                iconDiv.className = "mb-6 inline-flex p-4 rounded-full bg-blue-100 text-blue-600";
+                iconDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+                msgDiv.textContent = "Bagus, Anda sudah memahami dasar-dasar pemeriksaan tekanan darah.";
+            } else {
+                iconDiv.className = "mb-6 inline-flex p-4 rounded-full bg-rose-100 text-rose-600";
+                iconDiv.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
+                msgDiv.textContent = "Tetap semangat! Coba pelajari kembali modul dan coba lagi.";
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
+
+
+
